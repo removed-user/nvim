@@ -1,5 +1,5 @@
 local v = vim.version()
-local nvim_version = string.format('v%d.%d.%d', v.major, v.minor, v.patch)
+local current_version = string.format('v%d.%d.%d', v.major, v.minor, v.patch)
 local runtime_path_root = vim.fn.stdpath 'data' .. '/runtime/'
 local runtime_path = runtime_path_root .. '/' .. nvim_version
 -- [[ clone neovim runtime files, in case your distro sucks at shipping good ones ]]
@@ -16,7 +16,7 @@ local versions_to_fetch = {
 
 if not (vim.uv or vim.loop).fs_stat(runtime_path) then
     local nvimrepo = 'https://github.com/neovim/neovim.git'
-    local fetchOpts = '+refs/tags/' .. nvim_version .. ':refs/tags/' .. nvim_version
+    local fetchOpts = '+refs/tags/' .. current_version .. ':refs/tags/' .. current_version
     vim.fn.system { 'git', 'init', runtime_path,}
     vim.fn.system { 'git', '-C', runtime_path, 'sparse-checkout', 'set','runtime' }
     vim.fn.system { 'git', '-C', runtime_path, 'remote', 'add','origin', nvimrepo }
@@ -36,11 +36,11 @@ local clone_out = vim.fn.system {
     '--sparse',
     '--depth=1',
     '--filter=blob:none',
-    '--branch', nvim_version,
+    '--branch', current_version,
     nvimrepo,
     runtime_path,
   }
-  if vim.v.shell_error ~= 0 then error('Error cloning runtime files for ' .. nvim_version .. ':\n' .. clone_out) end
+  if vim.v.shell_error ~= 0 then error('Error cloning runtime files for ' .. current_version .. ':\n' .. clone_out) end
 end
 
 ---@type vim.Option
