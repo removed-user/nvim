@@ -4,6 +4,16 @@ local runtime_path_root = vim.fn.stdpath 'data' .. '/runtime/'
 local runtime_path = runtime_path_root .. '/' .. nvim_version
 -- [[ clone neovim runtime files, in case your distro sucks at shipping good ones ]]
 
+-- Add any versions you want pre-fetched here
+local versions_to_fetch = {
+  'v0.9.5',
+  'v0.10.0',
+  'v0.10.1',
+  current_version, -- Always ensure the active version is included
+}
+
+
+
 if not (vim.uv or vim.loop).fs_stat(runtime_path) then
     local nvimrepo = 'https://github.com/neovim/neovim.git'
     local fetchOpts = '+refs/tags/' .. nvim_version .. ':refs/tags/' .. nvim_version
