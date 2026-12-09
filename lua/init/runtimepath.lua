@@ -1,7 +1,7 @@
 local v = vim.version()
 local current_version = string.format('v%d.%d.%d', v.major, v.minor, v.patch)
 local runtime_path_root = vim.fn.stdpath 'data' .. '/runtime/'
-local runtime_path = runtime_path_root .. '/' .. nvim_version
+local runtime_path = runtime_path_root .. '/' .. current_version
 -- [[ clone neovim runtime files, in case your distro sucks at shipping good ones ]]
 
 -- Add any versions you want pre-fetched here
