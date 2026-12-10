@@ -6,9 +6,9 @@ local runtime_path = runtime_path_root .. '/' .. current_version
 
 -- Add any versions you want pre-fetched here
 local versions_to_fetch = {
-  'v0.9.5',
-  'v0.10.0',
-  'v0.10.1',
+  'v0.10.4',
+  'v0.11.0',
+  'v0.12.0',
   current_version, -- Always ensure the active version is included
 }
 
@@ -25,7 +25,9 @@ if not (vim.uv or vim.loop).fs_stat(runtime_path) then
     vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.tagOpt', '--no-tags' }
     vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.fetch', fetchOpts    }
 
-        
+
+# When extensions.worktreeConfig
+# $GIT_DIR/worktrees/<name>/info/sparse-checkout
  
  
 
