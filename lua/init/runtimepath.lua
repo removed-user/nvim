@@ -26,22 +26,20 @@ local function git(...)
   return out
 end
 
--- 2. Pass each generated refspec to your git helper
+if not (vim.uv or vim.loop).fs_stat(runtime_path) then
+    local nvimrepo = 'https://github.com/neovim/neovim.git'
+    vim.fn.system { 'git', 'init', runtime_path}
+  
+    vim.fn.system { 'git', '-C', runtime_path, 'sparse-checkout', 'set','runtime' }
+    vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.url', nvimrepo }
+    vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.tagOpt', '--no-tags' }
+    vim.fn.system { 'git', '-C', runtime_path, 'config', '--add', 'remote.origin.fetch', fetchOpts    }
+
+-- 2. Pass each generated refspec to git helper
 for _, refspec in ipairs(refspecs) do
   git('config', '--add', 'remote.origin.fetch', refspec)
 end
-
-
-if not (vim.uv or vim.loop).fs_stat(runtime_path) then
-    local nvimrepo = 'https://github.com/neovim/neovim.git'
-    local fetchOpts = '+refs/tags/' .. current_version .. ':refs/tags/' .. current_version
-    vim.fn.system { 'git', 'init', runtime_path,}
-    vim.fn.system { 'git', '-C', runtime_path, 'sparse-checkout', 'set','runtime' }
-        
-    vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.url', nvimrepo }
-    vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.tagOpt', '--no-tags' }
-    vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.fetch', fetchOpts    }
-
+  
 
 # When extensions.worktreeConfig
 # $GIT_DIR/worktrees/<name>/info/sparse-checkout
