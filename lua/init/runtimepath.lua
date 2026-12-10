@@ -5,12 +5,17 @@ local runtime_path = runtime_path_root .. '/' .. current_version
 -- [[ clone neovim runtime files, in case your distro sucks at shipping good ones ]]
 
 -- Add any versions you want pre-fetched here
-local versions_to_fetch = {
+local versions = {
   'v0.10.4',
   'v0.11.0',
   'v0.12.0',
   current_version, -- Always ensure the active version is included
 }
+
+-- 1. Generate the table of refspecs
+local refspecs = vim.tbl_map(function(ver)
+  return string.format('+refs/tags/%s:refs/tags/%s', ver, ver)
+end, versions)
 
 local function git(...)
   local cmd = { 'git', '-C', runtime_path, ... }
@@ -20,12 +25,6 @@ local function git(...)
   end
   return out
 end
-
-
--- 1. Generate the table of refspecs
-local refspecs = vim.tbl_map(function(ver)
-  return string.format('+refs/tags/%s:refs/tags/%s', ver, ver)
-end, versions)
 
 -- 2. Pass each generated refspec to your git helper
 for _, refspec in ipairs(refspecs) do
