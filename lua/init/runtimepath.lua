@@ -12,6 +12,25 @@ local versions_to_fetch = {
   current_version, -- Always ensure the active version is included
 }
 
+local function git(...)
+  local cmd = { 'git', '-C', runtime_path, ... }
+  local out = vim.fn.system(cmd)
+  if vim.v.shell_error ~= 0 then
+    error(string.format('Git command failed (%s):\n%s', table.concat(cmd, ' '), out))
+  end
+  return out
+end
+
+
+-- 1. Generate the table of refspecs
+local refspecs = vim.tbl_map(function(ver)
+  return string.format('+refs/tags/%s:refs/tags/%s', ver, ver)
+end, versions)
+
+-- 2. Pass each generated refspec to your git helper
+for _, refspec in ipairs(refspecs) do
+  git('config', '--add', 'remote.origin.fetch', refspec)
+end
 
 
 if not (vim.uv or vim.loop).fs_stat(runtime_path) then
@@ -19,9 +38,8 @@ if not (vim.uv or vim.loop).fs_stat(runtime_path) then
     local fetchOpts = '+refs/tags/' .. current_version .. ':refs/tags/' .. current_version
     vim.fn.system { 'git', 'init', runtime_path,}
     vim.fn.system { 'git', '-C', runtime_path, 'sparse-checkout', 'set','runtime' }
-    vim.fn.system { 'git', '-C', runtime_path, 'remote', 'add','origin', nvimrepo }
         
-    
+    vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.url', nvimrepo }
     vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.tagOpt', '--no-tags' }
     vim.fn.system { 'git', '-C', runtime_path, 'config', 'remote.origin.fetch', fetchOpts    }
 
